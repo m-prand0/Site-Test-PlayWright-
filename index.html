@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo Playwright - expert.ai</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f4f6fa;
+      color: #1f2a37;
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    header h1 { color: #1f4e79; font-size: 28px; margin-bottom: 8px; }
+    header p { color: #5f6b7a; font-size: 15px; }
+    .card {
+      background: #fff;
+      border: 1px solid #e1e6ee;
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 {
+      font-size: 18px;
+      color: #2e75b6;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #344256; }
+    input[type="text"], input[type="email"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd2dd;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 14px;
+    }
+    input:focus { outline: none; border-color: #2e75b6; box-shadow: 0 0 0 3px rgba(46,117,182,0.12); }
+    button {
+      background: #2e75b6;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #1f4e79; }
+    button.secondary { background: #6c7a8f; }
+    button.secondary:hover { background: #50596a; }
+    .results { margin-top: 16px; }
+    .result-item {
+      padding: 12px 14px;
+      background: #f0f5fb;
+      border-left: 3px solid #2e75b6;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    .empty { color: #8a94a3; font-style: italic; padding: 12px 0; }
+    .counter-display {
+      font-size: 36px;
+      font-weight: 700;
+      color: #1f4e79;
+      text-align: center;
+      margin: 12px 0;
+    }
+    .counter-controls { display: flex; gap: 10px; justify-content: center; }
+    .message { padding: 12px 14px; border-radius: 8px; margin-top: 12px; font-size: 14px; font-weight: 600; }
+    .message.success { background: #e3f5e8; color: #1d7a3a; border: 1px solid #b3e0c2; }
+    .message.error { background: #fdeaea; color: #b3261e; border: 1px solid #f3c2c0; }
+    .bug-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: #fff7e6;
+      border: 1px solid #f0d089;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #8a6d1e;
+    }
+    .bug-toggle input { width: auto; margin: 0; }
+    .row { display: flex; gap: 10px; align-items: flex-end; }
+    .row input { margin-bottom: 0; }
+    a.nav-link { color: #2e75b6; text-decoration: none; font-size: 14px; }
+    footer { text-align: center; color: #8a94a3; font-size: 13px; margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Demo Playwright</h1>
+      <p>Mini-applicazione per dimostrare i test automatici end-to-end</p>
+    </header>
+
+    <!-- FUNZIONALITÀ 1: Ricerca utente (con simulazione bug) -->
+    <div class="card">
+      <h2>1. Ricerca utente</h2>
+      <div class="bug-toggle">
+        <input type="checkbox" id="bug-toggle">
+        <label for="bug-toggle" style="margin:0; font-weight:600;">Simula bug: restituisci l'ID API invece del nome utente</label>
+      </div>
+      <div class="row">
+        <div style="flex:1;">
+          <label for="search-input">Cerca per nome</label>
+          <input type="text" id="search-input" placeholder="Es: Mario Rossi">
+        </div>
+        <button id="search-btn">Cerca</button>
+      </div>
+      <div class="results" id="search-results">
+        <p class="empty">Nessuna ricerca effettuata.</p>
+      </div>
+    </div>
+
+    <!-- FUNZIONALITÀ 2: Navigazione a landing page -->
+    <div class="card">
+      <h2>2. Navigazione</h2>
+      <p style="margin-bottom:14px; color:#5f6b7a; font-size:14px;">Il pulsante apre una pagina di dettaglio.</p>
+      <button id="go-to-detail">Vai alla pagina di dettaglio</button>
+    </div>
+
+    <!-- FUNZIONALITÀ 3: Form con validazione -->
+    <div class="card">
+      <h2>3. Form di registrazione</h2>
+      <label for="name-input">Nome</label>
+      <input type="text" id="name-input" placeholder="Il tuo nome">
+      <label for="email-input">Email</label>
+      <input type="email" id="email-input" placeholder="nome@esempio.it">
+      <button id="submit-form">Registrati</button>
+      <div id="form-message"></div>
+    </div>
+
+    <!-- FUNZIONALITÀ 4: Contatore -->
+    <div class="card">
+      <h2>4. Contatore</h2>
+      <div class="counter-display" id="counter-value">0</div>
+      <div class="counter-controls">
+        <button class="secondary" id="decrement">−</button>
+        <button id="increment">+</button>
+        <button class="secondary" id="reset">Reset</button>
+      </div>
+    </div>
+
+    <footer>Demo creata per illustrare Playwright &middot; expert.ai</footer>
+  </div>
+
+  <script>
+    // Database utenti finto
+    const UTENTI = [
+      { nome: "Mario Rossi", apiId: "api_usr_a1b2c3d4" },
+      { nome: "Laura Bianchi", apiId: "api_usr_e5f6g7h8" },
+      { nome: "Giuseppe Verdi", apiId: "api_usr_i9j0k1l2" },
+      { nome: "Anna Neri", apiId: "api_usr_m3n4o5p6" }
+    ];
+
+    // FUNZIONALITÀ 1: Ricerca
+    document.getElementById("search-btn").addEventListener("click", function () {
+      const query = document.getElementById("search-input").value.trim().toLowerCase();
+      const buggy = document.getElementById("bug-toggle").checked;
+      const resultsDiv = document.getElementById("search-results");
+
+      if (!query) {
+        resultsDiv.innerHTML = '<p class="empty">Inserisci un nome da cercare.</p>';
+        return;
+      }
+
+      const trovati = UTENTI.filter(u => u.nome.toLowerCase().includes(query));
+
+      if (trovati.length === 0) {
+        resultsDiv.innerHTML = '<p class="empty">Nessun utente trovato.</p>';
+        return;
+      }
+
+      resultsDiv.innerHTML = trovati.map(u => {
+        // QUI il bug: se il toggle è attivo, mostra l'apiId invece del nome
+        const testo = buggy ? u.apiId : u.nome;
+        return '<div class="result-item" data-testid="result-item">' + testo + '</div>';
+      }).join("");
+    });
+
+    // Permetti la ricerca con Invio
+    document.getElementById("search-input").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") document.getElementById("search-btn").click();
+    });
+
+    // FUNZIONALITÀ 2: Navigazione
+    document.getElementById("go-to-detail").addEventListener("click", function () {
+      window.location.href = "detail.html";
+    });
+
+    // FUNZIONALITÀ 3: Form
+    document.getElementById("submit-form").addEventListener("click", function () {
+      const nome = document.getElementById("name-input").value.trim();
+      const email = document.getElementById("email-input").value.trim();
+      const msgDiv = document.getElementById("form-message");
+
+      if (!nome || !email) {
+        msgDiv.className = "message error";
+        msgDiv.textContent = "Compila tutti i campi.";
+        return;
+      }
+      if (!email.includes("@") || !email.includes(".")) {
+        msgDiv.className = "message error";
+        msgDiv.textContent = "Inserisci un'email valida.";
+        return;
+      }
+      msgDiv.className = "message success";
+      msgDiv.textContent = "Registrazione completata per " + nome + "!";
+    });
+
+    // FUNZIONALITÀ 4: Contatore
+    let counter = 0;
+    const counterDisplay = document.getElementById("counter-value");
+    function updateCounter() { counterDisplay.textContent = counter; }
+    document.getElementById("increment").addEventListener("click", function () { counter++; updateCounter(); });
+    document.getElementById("decrement").addEventListener("click", function () { counter--; updateCounter(); });
+    document.getElementById("reset").addEventListener("click", function () { counter = 0; updateCounter(); });
+  </script>
+</body>
+</html>
